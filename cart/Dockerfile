@@ -1,8 +1,10 @@
 FROM node:20.20.2-alpine3.22 AS builder
+# creates /app and set the directory to /app
 WORKDIR /app
 COPY package.json .
 COPY *.js .
-RUN npm install
+# node_modules
+RUN npm install 
 
 FROM node:20.20.2-alpine3.22
 WORKDIR /app
@@ -12,6 +14,7 @@ RUN addgroup -S roboshop && adduser -S -G roboshop roboshop && \
 COPY --from=builder /app /app
 USER roboshop
 CMD ["node", "server.js"]
+
 
 
 
