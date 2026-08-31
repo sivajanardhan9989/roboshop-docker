@@ -2,17 +2,19 @@ name: roboshop
 services:
   mongodb: 
     build: ./mongodb
-    image: sivajanardhan/mongodb:4.0.0 
+    image: sivajanardhan/mongodb:5.0.0 
     container_name: mongodb
+    volumes:
+    - mongodb:/data/db
   catalogue : 
     build: ./catalogue
-    image: sivajanardhan/catalogue:4.0.0 
+    image: sivajanardhan/catalogue:5.0.0 
     container_name: catalogue
     depends_on:
     - mongodb
   frontend:
     build: ./frontend
-    image: sivajanardhan/frontend:4.0.0
+    image: sivajanardhan/frontend:5.0.0
     container_name: frontend
     ports:
     - "80:80"
@@ -24,7 +26,7 @@ services:
     - payment
   user:
     build: ./user
-    image: sivajanardhan/user:4.0.0
+    image: sivajanardhan/user:5.0.0
     container_name: user
     environment:
       MONGO: true
@@ -35,7 +37,7 @@ services:
     - mongodb
   cart:
     build: ./cart
-    image: sivajanardhan/cart:4.0.0
+    image: sivajanardhan/cart:5.0.0
     container_name: cart
     environment:
       REDIS_HOST: redis
@@ -46,7 +48,7 @@ services:
     - catalogue
   shipping:
     build: ./shipping
-    image: sivajanardhan/shipping:4.0.0
+    image: sivajanardhan/shipping:5.0.0
     container_name: shipping
     environment:
       CART_ENDPOINT: "cart:8080"
@@ -57,7 +59,7 @@ services:
 
   payment:
     build: ./payment
-    image: sivajanardhan/payment:4.0.0
+    image: sivajanardhan/payment:5.0.0
     container_name: payment
     environment:
       CART_HOST: "cart"
@@ -74,21 +76,32 @@ services:
   redis:
     image: redis:7
     container_name: redis  
+    volumes:
+      - redis:/data
   mysql:
     build: ./mysql
-    image: sivajanardhan/mysql:4.0.0
+    image: sivajanardhan/mysql:5.0.0
     container_name: mysql
     command:  --innodb-lock_wait_timeout=120
     environment:
       MYSQL_ROOT_PASSWORD: "RoboShop@1"
+    volumes:
+      - mysql:/var/lib/mysql  
   rabbitmq:
     image: rabbitmq:3
     container_name: rabbitmq
     environment:
       RABBITMQ_DEFAULT_USER: roboshop
       RABBITMQ_DEFAULT_PASS: roboshop123
+    volumes:
+      - rabbitmq:/var/lib/rabbitmq  
 networks:
   default: # this means all the services in this file use this network
     name: roboshop
-    driver: bridge    
+    driver: bridge  
+volumes:
+  mongodb: # docker volume create mongodb
+  redis: # docker volume create redis
+  mysql: # docker volume create mysql
+  rabbitmq: # docker volume create rabbitmq      
     
